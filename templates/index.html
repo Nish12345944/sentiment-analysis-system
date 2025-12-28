@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sentiment-positive { color: #28a745; }
+        .sentiment-negative { color: #dc3545; }
+        .sentiment-neutral { color: #ffc107; }
+        .result-card { transition: all 0.3s ease; }
+        .result-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark gradient-bg">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-brain me-2"></i>Sentiment Analysis System
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-lg">
+                    <div class="card-header gradient-bg text-white">
+                        <h4 class="mb-0"><i class="fas fa-comment-dots me-2"></i>Analyze Text Sentiment</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="sentimentForm">
+                            <div class="mb-3">
+                                <label for="textInput" class="form-label">Enter text to analyze:</label>
+                                <textarea class="form-control" id="textInput" rows="4" 
+                                    placeholder="Type your text here... (e.g., 'This movie was amazing!')" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeEmotions" checked>
+                                    <label class="form-check-label" for="includeEmotions">
+                                        Include emotion detection
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100" id="analyzeBtn">
+                                        <i class="fas fa-search me-2"></i>Analyze Text
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="button" class="btn btn-success btn-lg w-100" id="speechBtn">
+                                        <i class="fas fa-microphone me-2"></i>Speech Analysis
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <div class="mt-3 text-center">
+                            <a href="/dashboard" class="btn btn-info">
+                                <i class="fas fa-chart-dashboard me-2"></i>Monitoring Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultSection" class="mt-4" style="display: none;">
+                    <div class="card shadow result-card">
+                        <div class="card-body text-center">
+                            <div id="sentimentIcon" class="mb-3"></div>
+                            <h3 id="sentimentText" class="mb-3"></h3>
+                            <div id="languageInfo" class="mb-3"></div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Confidence</h6>
+                                            <h4 id="confidenceScore" class="text-primary"></h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Score</h6>
+                                            <h4 id="rawScore" class="text-info"></h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Language</h6>
+                                            <h4 id="detectedLanguage" class="text-success"></h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="emotionsSection" class="mt-3" style="display: none;">
+                                <h5>Detected Emotions</h5>
+                                <div id="emotionsList" class="row"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>About This System</h5>
+                            <p class="card-text">
+                                This sentiment analysis system uses a fine-tuned BERT model to classify text sentiment 
+                                with high accuracy. The model analyzes the emotional tone and provides confidence scores 
+                                for real-time sentiment prediction.
+                            </p>
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <i class="fas fa-robot fa-2x text-primary mb-2"></i>
+                                    <p><strong>BERT Model</strong><br>Advanced NLP</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <i class="fas fa-chart-line fa-2x text-success mb-2"></i>
+                                    <p><strong>91% Accuracy</strong><br>High Performance</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <i class="fas fa-bolt fa-2x text-warning mb-2"></i>
+                                    <p><strong>Real-time</strong><br>Instant Results</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sentimentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const textInput = document.getElementById('textInput');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const resultSection = document.getElementById('resultSection');
+            const includeEmotions = document.getElementById('includeEmotions').checked;
+            
+            const text = textInput.value.trim();
+            if (!text) return;
+            
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...';
+            analyzeBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text, emotions: includeEmotions })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayResult(result);
+                    resultSection.style.display = 'block';
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                analyzeBtn.innerHTML = '<i class="fas fa-search me-2"></i>Analyze Text';
+                analyzeBtn.disabled = false;
+            }
+        });
+        
+        document.getElementById('speechBtn').addEventListener('click', function() {
+            if ('webkitSpeechRecognition' in window) {
+                const recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+                
+                const speechBtn = this;
+                speechBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Listening...';
+                speechBtn.disabled = true;
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('textInput').value = transcript;
+                    document.getElementById('sentimentForm').dispatchEvent(new Event('submit'));
+                };
+                
+                recognition.onerror = function(event) {
+                    alert('Speech recognition error: ' + event.error);
+                };
+                
+                recognition.onend = function() {
+                    speechBtn.innerHTML = '<i class="fas fa-microphone me-2"></i>Speech Analysis';
+                    speechBtn.disabled = false;
+                };
+                
+                recognition.start();
+            } else {
+                alert('Speech recognition not supported in this browser');
+            }
+        });
+        
+        function displayResult(result) {
+            const sentimentIcon = document.getElementById('sentimentIcon');
+            const sentimentText = document.getElementById('sentimentText');
+            const confidenceScore = document.getElementById('confidenceScore');
+            const rawScore = document.getElementById('rawScore');
+            const detectedLanguage = document.getElementById('detectedLanguage');
+            const emotionsSection = document.getElementById('emotionsSection');
+            const emotionsList = document.getElementById('emotionsList');
+            
+            const sentiment = result.sentiment;
+            let icon, className;
+            
+            switch(sentiment) {
+                case 'positive':
+                    icon = '<i class="fas fa-smile fa-4x sentiment-positive"></i>';
+                    className = 'sentiment-positive';
+                    break;
+                case 'negative':
+                    icon = '<i class="fas fa-frown fa-4x sentiment-negative"></i>';
+                    className = 'sentiment-negative';
+                    break;
+                case 'neutral':
+                    icon = '<i class="fas fa-meh fa-4x sentiment-neutral"></i>';
+                    className = 'sentiment-neutral';
+                    break;
+            }
+            
+            sentimentIcon.innerHTML = icon;
+            sentimentText.innerHTML = `<span class="${className}">${sentiment.toUpperCase()}</span>`;
+            confidenceScore.textContent = result.confidence + '%';
+            rawScore.textContent = result.raw_score + '/5';
+            detectedLanguage.textContent = result.language ? result.language.toUpperCase() : 'N/A';
+            
+            // Display emotions if available
+            if (result.emotions) {
+                emotionsList.innerHTML = '';
+                result.emotions.forEach(emotion => {
+                    const emotionCard = `
+                        <div class="col-md-4 mb-2">
+                            <div class="card bg-light">
+                                <div class="card-body text-center p-2">
+                                    <small class="text-muted">${emotion.emotion}</small>
+                                    <div class="fw-bold">${emotion.confidence}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    emotionsList.innerHTML += emotionCard;
+                });
+                emotionsSection.style.display = 'block';
+            } else {
+                emotionsSection.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
